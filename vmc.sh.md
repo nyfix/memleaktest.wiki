@@ -7,9 +7,9 @@ Format & filter valgrind memory error reports
 
 
 |Parameter | Description|------- | -------
-|-f | Filter output to contain only relevant stack traces.  Default is to include all stack frames.
+|-f | Filter output to contain only relevant stack traces.  Default is to include all memory error reports.
 |-d | Output debug messages.
-|-v | Verbose output.  (Report even if all leaks suppressed). NOTE: "definitely lost" blocks are always included.
+|-v | Verbose output.  (Report even if all memory errors suppressed). 
 |-t | Process input files in sorted order based on timestamp. Default is to assume input files are named in the form xxxxxxx-\<pid>.* and to sort files numerically by the value of \<pid>, which is typically the order in which processes are started,  and should therefore facilitate comparing different runs.
 
 

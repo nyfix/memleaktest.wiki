@@ -7,7 +7,7 @@ Format & filter valgrind leak reports
 
 
 |Parameter | Description|------- | -------
-|-f | Filter output to contain only relevant stack traces.  Default is to include all stack frames.
+|-f | Filter output to contain only relevant stack traces.  Default is to include all leak reports.
 |-m | Only report multiple leaks (count > 1).  Default is to include single leaks as well.
 |-i | Include "indirectly lost" blocks.
 |-r | Include "still reachable" blocks.
