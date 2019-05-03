@@ -1,0 +1,1 @@
+Copyright 2019 [Itiviti AB](https://www.itiviti.com/nyfix).  Licensed under the [Apache License, version 2.0](http://www.apache.org/licenses/LICENSE-2.0). 
