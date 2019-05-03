@@ -23,9 +23,3 @@ Format & filter valgrind leak reports
 vlc.sh -f valgrind*.out
 ```
 
-
-## Notes
-- Requires gawk 4.1 or later
-- For Mac, need to install gnu awk (gawk) -- e.g.:
-
-    brew install gawk
