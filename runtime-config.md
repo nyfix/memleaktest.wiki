@@ -24,11 +24,12 @@ export  MALLOC_CHECK_=0
 
 ## Options for valgrind
 
+> Note that the example below uses the environment variable VALGRIND_LOGDIR as the destination for valgrind report files. This makes it possible to run a full system test under valgrind and collect all the report files in a single location for summary processing.  
 
 Option | Description
 -------|-------------
 --tool=memcheck                                    | valgrind actually includes several tools -- memcheck does leak and error testing
---log-file=$VALGRIND_LOGDIR/valgrind-%p.out        | report to separate file (vs. stderr)
+--log-file=${VALGRIND_LOGDIR}/valgrind-%p.out        | report to separate file (vs. stderr)
 --time-stamp=yes                                   | helpful for correlating valgrind output against logs, cores, etc.
 --wall-clock=yes                                   | print wall-clock time (as opposed to delta) -- see <https://bugs.kde.org/show_bug.cgi?id=393926>
 --verbose                                          | report library loads, etc.
@@ -45,6 +46,8 @@ Option | Description
 Note that options can be specified either on the command line, or in the `VALGRIND_OPTS` environment variable.
 
 ## Options for Address Sanitizer
+
+> Note that the example below uses the environment variable ASAN_LOGDIR as the destination for ASAN report files. This makes it possible to run a full system test under ASAN and collect all the report files in a single location for summary processing.  
 
 Option | Description
 -------|-------------
