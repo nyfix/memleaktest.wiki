@@ -1,4 +1,4 @@
-[Getting Started](start)
+[Getting Started](Getting_Started)
 <br>
 [Runtime Options](runtime-config)
 <br>
