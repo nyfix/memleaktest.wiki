@@ -10,5 +10,6 @@ Following is a list of the tools along with a brief description.  For more infor
 Script | Description
 ------ | -----------
 [vlc.sh](vlc.sh) | Produce a summary report of memory leaks from valgrind report files.
+[clc.sh](clc.sh) | Produce a summary report of memory leaks from  report files produced by clang's AddressSanitizer.
 [vmc.sh](vmc.sh) | Produce a summary report of memory errors from valgrind report files.
 
