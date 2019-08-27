@@ -9,6 +9,8 @@
     -fsanitize=address -fsanitize-address-use-after-scope
     ```
 
+- With either tool, certain build settings can affect the ability of the tools to detect errors.  In particular, `-fno-omit-frame-pointer ` can result in more accurate stack traces.
+
 ## Running 
 - With valgrind, you run your executables under valgrind's control, like so:
 
