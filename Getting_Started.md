@@ -1,5 +1,14 @@
 # Getting Started
 
+## Installation
+Simply clone the repo and add the `scripts` directory to your `PATH`:
+
+```
+cd <dir>
+git clone https://github.com/nyfix/memleaktest.git
+export PATH=<dir>/memleaktest/scripts:${PATH} 
+```
+
 ## Building 
 - One of the beauties of valgrind is that it works with any executable and any compiler -- no special build options are required, it "just works".
 
