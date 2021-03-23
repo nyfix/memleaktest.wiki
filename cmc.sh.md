@@ -1,4 +1,4 @@
-# vmc.sh - valgrind memory check
+# cmc.sh - clang memory check
 
 Format & filter clang sanitizer memory error reports
 
