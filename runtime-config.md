@@ -45,7 +45,8 @@ Option | Description
 
 Note that options can be specified either on the command line, or in the `VALGRIND_OPTS` environment variable.
 
-## Options for Address Sanitizer
+
+## Options for AddressSanitizer
 
 > Note that the example below uses the environment variable ASAN_LOGDIR as the destination for ASAN report files. This makes it possible to run a full system test under ASAN and collect all the report files in a single location for summary processing.  
 
@@ -67,5 +68,19 @@ check_printf=1                            | of course
 sleep_before_dying=60                     | seconds to wait before exit (e.g., to allow gdb attach)
 
 Note that options are specified using the `ASAN_OPTIONS ` environment variable.
+
+## Options for UndefinedBehaviorSanitizer
+
+> Note that the example below uses the environment variable UBSAN_LOGDIR as the destination for UBSAN report files. This makes it possible to run a full system test under UBSAN and collect all the report files in a single location for summary processing.  
+
+Option | Description
+-------|-------------
+log_path=${UBSAN_LOGDIR}/ubsan            |
+log_exe_name=1                            | include executable name in file name
+log_suffix=.txt                           | requires a patched version of clang -- see <https://reviews.llvm.org/D46546>
+print_stacktrace=1                        | output full stack trace for errors
+
+Note that options are specified using the `UBSAN_OPTIONS ` environment variable.
+
 
 
