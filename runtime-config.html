@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Run-time configuration</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Run-time configuration</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#common-options" id="toc-common-options">Common
+options</a></li>
+<li><a href="#options-for-valgrind" id="toc-options-for-valgrind">Options for valgrind</a></li>
+<li><a href="#options-for-addresssanitizer" id="toc-options-for-addresssanitizer">Options for
+AddressSanitizer</a></li>
+<li><a href="#options-for-undefinedbehaviorsanitizer" id="toc-options-for-undefinedbehaviorsanitizer">Options for
+UndefinedBehaviorSanitizer</a></li>
+</ul>
+</nav>
+<p>Listed below are some typical options that we use when running tests
+with valgrind and Address Sanitizer, along with a brief explanation.</p>
+<p>These have been arrived at through a process of trial-and-error, so
+feel free to modify as needed for your specific needs. In particular,
+several of these options appear to help when running code in the JVM,
+but if that&#39;s not something you need to do, you may be able to omit
+them.</p>
+<h1 id="common-options">Common options</h1>
+<p>Some implementations of the C++ standard library (STL) use pool
+allocators for allocating and deallocating memory. This can cause false
+positives with both valgrind<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> and Address Sanitizer,
+so it is best to disable this behavior:</p>
+<pre><code># prevent valgrind from reporting leaks in stl code that uses pool allocators
+export GLIBCXX_FORCE_NEW=1</code></pre>
+<p>Recent versions of glibc include certain heap checks by default <a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> -- to ensure that these do not
+conflict with the tools&#39; checking, you may want to disable them
+completely:</p>
+<pre><code># disable heap checking -- note that MALLOC_CHECK_=3 is default
+export  MALLOC_CHECK_=0</code></pre>
+<h1 id="options-for-valgrind">Options for valgrind</h1>
+<blockquote>
+<p>Note that the example below uses the environment variable
+VALGRIND_LOGDIR as the destination for valgrind report files. This makes
+it possible to run a full system test under valgrind and collect all the
+report files in a single location for summary processing.</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>--tool=memcheck</td>
+<td>valgrind actually includes several tools -- memcheck does leak and
+error testing</td>
+</tr>
+<tr class="even">
+<td>--log-file=${VALGRIND_LOGDIR}/valgrind-%p.out</td>
+<td>report to separate file (vs. stderr)</td>
+</tr>
+<tr class="odd">
+<td>--time-stamp=yes</td>
+<td>helpful for correlating valgrind output against logs, cores,
+etc.</td>
+</tr>
+<tr class="even">
+<td>--wall-clock=yes</td>
+<td>print wall-clock time (as opposed to delta) -- see <a href="https://bugs.kde.org/show_bug.cgi?id=393926">https://bugs.kde.org/show_bug.cgi?id=393926</a></td>
+</tr>
+<tr class="odd">
+<td>--verbose</td>
+<td>report library loads, etc.</td>
+</tr>
+<tr class="even">
+<td>--error-limit=no</td>
+<td>required for java, occi which both generate lots of memory
+errors</td>
+</tr>
+<tr class="odd">
+<td>--trace-children=yes</td>
+<td>required for java (?)</td>
+</tr>
+<tr class="even">
+<td>--smc-check=all</td>
+<td>check for self-modifying code -- required for java (?)</td>
+</tr>
+<tr class="odd">
+<td>--track-origins=yes</td>
+<td>for memory errors, report stack trace where block was allocated</td>
+</tr>
+<tr class="even">
+<td>--num-callers=50</td>
+<td>stack traces in jvm can be very deep (50 is max for VG 3.7.0)</td>
+</tr>
+<tr class="odd">
+<td>--keep-debuginfo=yes</td>
+<td>retain symbols after shared libs closed</td>
+</tr>
+<tr class="even">
+<td>--leak-check=yes</td>
+<td>without this, only memory errors are reported</td>
+</tr>
+<tr class="odd">
+<td>--leak-resolution=high</td>
+<td>control which leaks are combined by valgrind</td>
+</tr>
+<tr class="even">
+<td>--show-reachable=yes --show-possibly-lost=yes</td>
+<td>these can be filtered by scripts if not desired, so always
+report</td>
+</tr>
+</tbody>
+</table>
+<p>Note that options can be specified either on the command line, or in
+the <code>VALGRIND_OPTS</code> environment variable.</p>
+<h1 id="options-for-addresssanitizer">Options for AddressSanitizer</h1>
+<blockquote>
+<p>Note that the example below uses the environment variable ASAN_LOGDIR
+as the destination for ASAN report files. This makes it possible to run
+a full system test under ASAN and collect all the report files in a
+single location for summary processing.</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>verbosity=0</td>
+<td>create log always/only if error</td>
+</tr>
+<tr class="even">
+<td>debug=0</td>
+<td>print less stuff</td>
+</tr>
+<tr class="odd">
+<td>malloc_context_size=256</td>
+<td>JVM stack traces can be very long</td>
+</tr>
+<tr class="even">
+<td>detect_stack_use_after_return=1</td>
+<td>of course</td>
+</tr>
+<tr class="odd">
+<td>allow_user_segv_handler=1:handle_segv=0</td>
+<td>JVM needs to handle its own segv&#39;s (see <a href="http://jcdav.is/2015/10/06/SIGSEGV-as-control-flow/">http://jcdav.is/2015/10/06/SIGSEGV-as-control-flow/</a>)</td>
+</tr>
+<tr class="even">
+<td>fast_unwind_on_malloc=0</td>
+<td>fast_unwind only works if ALL code is built
+w/-fno-omit-frame-pointer</td>
+</tr>
+<tr class="odd">
+<td>check_initialization_order=1</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>detect_odr_violation=1</td>
+<td>2 is recommended for C++ code, but for C code it must be 1 (error
+only if sizes different)</td>
+</tr>
+<tr class="odd">
+<td>log_path=${ASAN_LOGDIR}/asan</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>log_exe_name=1</td>
+<td>include executable name in file name</td>
+</tr>
+<tr class="odd">
+<td>log_suffix=.txt</td>
+<td>requires a patched version of clang -- see <a href="https://reviews.llvm.org/D46546">https://reviews.llvm.org/D46546</a></td>
+</tr>
+<tr class="even">
+<td>halt_on_error=1</td>
+<td>stop immediately if error found</td>
+</tr>
+<tr class="odd">
+<td>check_printf=1</td>
+<td>of course</td>
+</tr>
+<tr class="even">
+<td>sleep_before_dying=60</td>
+<td>seconds to wait before exit (e.g., to allow gdb attach)</td>
+</tr>
+</tbody>
+</table>
+<p>Note that options are specified using the <code>ASAN_OPTIONS </code>
+environment variable.</p>
+<h1 id="options-for-undefinedbehaviorsanitizer">Options for
+UndefinedBehaviorSanitizer</h1>
+<blockquote>
+<p>Note that the example below uses the environment variable
+UBSAN_LOGDIR as the destination for UBSAN report files. This makes it
+possible to run a full system test under UBSAN and collect all the
+report files in a single location for summary processing.</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>log_path=${UBSAN_LOGDIR}/ubsan</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>log_exe_name=1</td>
+<td>include executable name in file name</td>
+</tr>
+<tr class="odd">
+<td>log_suffix=.txt</td>
+<td>requires a patched version of clang -- see <a href="https://reviews.llvm.org/D46546">https://reviews.llvm.org/D46546</a></td>
+</tr>
+<tr class="even">
+<td>print_stacktrace=1</td>
+<td>output full stack trace for errors</td>
+</tr>
+</tbody>
+</table>
+<p>Note that options are specified using the <code>UBSAN_OPTIONS </code>
+environment variable.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><a href="http://valgrind.org/docs/manual/faq.html#faq.reports">http://valgrind.org/docs/manual/faq.html#faq.reports</a><a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><a href="http://man7.org/linux/man-pages/man3/mallopt.3.html">http://man7.org/linux/man-pages/man3/mallopt.3.html</a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+</body>
+</html>

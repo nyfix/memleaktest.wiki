@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Getting Started</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Getting Started</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#installation" id="toc-installation">Installation</a></li>
+<li><a href="#building" id="toc-building">Building</a></li>
+<li><a href="#running" id="toc-running">Running</a></li>
+<li><a href="#analyzing" id="toc-analyzing">Analyzing</a></li>
+</ul>
+</nav>
+<h1 id="installation">Installation</h1>
+<p>Simply clone the repo and add the <code>scripts</code> directory to
+your <code>PATH</code>:</p>
+<pre><code>cd &lt;dir&gt;
+git clone https://github.com/nyfix/memleaktest.git
+export PATH=&lt;dir&gt;/memleaktest/scripts:${PATH} </code></pre>
+<h1 id="building">Building</h1>
+<ul>
+<li><p>One of the beauties of valgrind is that it works with any
+executable and any compiler -- no special build options are required, it
+&quot;just works&quot;.</p></li>
+<li><p>By contrast, AddressSanitizer instruments the code at build time
+to insert checking code. To enable AddressSanitizer, include the
+following flags at compile and link time:</p>
+<pre><code>-fsanitize=address -fsanitize-address-use-after-scope</code></pre></li>
+<li><p>With either tool, certain build settings can affect the ability
+of the tools to detect errors. In particular,
+<code>-fno-omit-frame-pointer </code> can result in more accurate stack
+traces.</p></li>
+</ul>
+<h1 id="running">Running</h1>
+<ul>
+<li><p>With valgrind, you run your executables under valgrind&#39;s control,
+like so:</p>
+<pre><code>valgrind &lt;executable_name&gt; &lt;parameters&gt;</code></pre></li>
+<li><p>With ASAN, you typically run the executable directly. (If you are
+using ASAN in &quot;DSO&quot; mode, you would also prefix the executable name with
+the appropriate <code>LD_PRELOAD=</code> setting).</p></li>
+</ul>
+<p>In either case, there are a number of runtime options that can (and
+should) be set. The simplest way to do that is to use the appropriate
+enviroment variable (either <code>VALGRIND_OPTS</code> or
+<code>ASAN_OPTIONS</code>, respectively). The options that we&#39;ve found
+to be useful are listed on the <a href="runtime-config.html">run-time
+options</a> page.</p>
+<p>As mentioned elsewhere, the basic approach for using the scripts is
+to run the tool (either valgrind or AddressSanitizer) and capture as
+much data as possible to file(s) -- the scripts can then be used to
+filter and suppress reports after the fact.</p>
+<p>So, with valgrind for example we typically enable all leak types
+(direct, indirect, possibly lost and still-reachable), and use the
+scripts to filter the relevant types in or out.</p>
+<h1 id="analyzing">Analyzing</h1>
+<p>If you&#39;ve followed the recommendations under <a href="runtime-config.html">run-time options</a>, you&#39;ll have all the
+report files in a single directory. This makes it easy to process all
+the report files at one time -- e.g., for valgrind:</p>
+<pre><code>$ cd ${VALGRIND_LOGDIR}
+$ vlc.sh valgrind*.out &gt; vlc.out</code></pre>
+</body>
+</html>

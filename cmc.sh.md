@@ -1,4 +1,6 @@
-# cmc.sh - clang memory check
+---
+title: cmc.sh - clang memory check
+---
 
 Format & filter clang sanitizer memory error reports
 
@@ -6,7 +8,8 @@ Format & filter clang sanitizer memory error reports
     cmc.sh [-f] [-g] [-v] [-t] [-k keepFile] [-d discardFile] {files}
 
 
-|Parameter | Description|------- | -------
+|Parameter | Description
+|------- | -------
 |-f | Filter output to contain only relevant stack traces.  Default is to include all memory error reports.
 |-g | Output debug messages.
 |-v | Verbose output.  (Report even if all memory errors suppressed). 

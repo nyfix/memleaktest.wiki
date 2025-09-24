@@ -1,4 +1,6 @@
-# vlc.sh - valgrind leak check
+---
+title: vlc.sh - valgrind leak check
+---
 
 Format & filter valgrind leak reports
 
@@ -6,7 +8,8 @@ Format & filter valgrind leak reports
     vlc.sh [-f] [-m] [-i] [-r] [-p] [-g] [-v] [-t] [-k keepFile] [-d discardFile] {files}
 
 
-|Parameter | Description|------- | -------
+|Parameter | Description
+|------- | -------
 |-f | Filter output to contain only relevant stack traces.  Default is to include all leak reports.
 |-m | Only report multiple leaks (count > 1).  Default is to include single leaks as well.
 |-i | Include "indirectly lost" blocks.

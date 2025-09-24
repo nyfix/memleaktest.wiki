@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>cuc.sh - clang undefined behavior check</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">cuc.sh - clang undefined behavior check</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#usage" id="toc-usage">Usage</a></li>
+<li><a href="#example" id="toc-example">Example</a></li>
+</ul>
+</nav>
+<p>Format &amp; filter <a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">UBSAN</a>
+undefined behavior error reports</p>
+<h2 id="usage">Usage</h2>
+<pre><code>cuc.sh [-f] [-g] [-v] [-t] [-k keepFile] [-d discardFile] {files}</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>-f</td>
+<td>Filter output to contain only relevant stack traces. Default is to
+include all memory error reports.</td>
+</tr>
+<tr class="even">
+<td>-g</td>
+<td>Output debug messages.</td>
+</tr>
+<tr class="odd">
+<td>-v</td>
+<td>Verbose output. (Report even if all memory errors suppressed).</td>
+</tr>
+<tr class="even">
+<td>-t</td>
+<td>Process input files in sorted order based on timestamp. Default is
+to assume input files are named in the form xxxxxxx-&lt;pid&gt;.* and to
+sort files numerically by the value of &lt;pid&gt;, which is typically
+the order in which processes are started, and should therefore
+facilitate comparing different runs.</td>
+</tr>
+<tr class="odd">
+<td>-k</td>
+<td>File containing regex&#39;s and/or md5 hashes of stacks that should be
+kept. If specified, a stack entry must match in order to be included in
+the report.<br>You can also use the <code>CUC_KEEP</code> environment
+variable to specify the file.<br> If not specified, the script will
+search for a file named &quot;cuc.keep&quot; in the current directory, and the
+directory from which the script was loaded.<br>If no keep entries are
+specified, all stack entries are potentially included in the report.
+(See below for more).</td>
+</tr>
+<tr class="even">
+<td>-d</td>
+<td>File containing regex&#39;s and/or md5 hashes of stacks that should be
+discarded.<br>You can also use the <code>CUC_DISC</code> environment
+variable to specify the file.<br> If not specified, the script will
+search for a file named &quot;cuc.disc&quot; in the current directory, and the
+directory from which the script was loaded.<br>A stack entry that
+matches a discard specification is discarded, even if matches any &quot;keep&quot;
+entries.<br>If no discard entries are specified, no stack entries are
+discarded.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="example">Example</h2>
+<pre><code>cuc.sh -f ubsan*</code></pre>
+</body>
+</html>

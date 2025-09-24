@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Testing code in the JVM</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Testing code in the JVM</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#valgrind" id="toc-valgrind">valgrind</a></li>
+<li><a href="#address-sanitizer" id="toc-address-sanitizer">Address
+Sanitizer</a>
+<ul>
+<li><a href="#custom-launcher" id="toc-custom-launcher">Custom
+launcher</a></li>
+<li><a href="#asan-as-shared-library" id="toc-asan-as-shared-library">ASAN as shared library</a></li>
+</ul></li>
+</ul>
+</nav>
+<p>While neither valgrind nor Address Sanitizer is useful for testing
+Java code, they can be very helpful for testing JNI code running under
+the JVM.</p>
+<p>However, it can be tricky running valgrind or Address Sanitizer on
+code that is hosted in the JVM. The <a href="runtime-config.html">run-time options page</a> lists several
+options that are required and/or helpful when testing with the JVM -- a
+few of these are discussed below.</p>
+<h1 id="valgrind">valgrind</h1>
+<p>One problem is that the JVM is very &quot;naughty&quot; -- it is full of memory
+errors (like reading uninitialized memory). It also deliberately
+triggers (and catches) SEGV errors, rather than checking for NULL
+pointers (e.g., see <a href="http://jcdav.is/2015/10/06/SIGSEGV-as-control-flow/">http://jcdav.is/2015/10/06/SIGSEGV-as-control-flow/</a>).</p>
+<p>So the valgrind report for any process hosted in the JVM is going to
+contain LOTS of &quot;false positives&quot;<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. These can be filtered
+using the <a href="Home.html">scripts</a>.</p>
+<p>We&#39;ve also observed that the <code>--smc-check=all</code> flag is
+necessary for running the JVM under valgrind.</p>
+<h1 id="address-sanitizer">Address Sanitizer</h1>
+<p>As with valgrind, a few tweaks are needed to get ASAN-instrumented
+code to &quot;play nice&quot; with the JVM:</p>
+<ul>
+<li><p>You&#39;ll want to add
+<code>allow_user_segv_handler=1:handle_segv=0</code> in
+<code>ASAN_OPTIONS</code> to tell ASAN to ignore the games the JVM plays
+with NULL pointer de-referencing (e.g., see <a href="http://jcdav.is/2015/10/06/SIGSEGV-as-control-flow/">http://jcdav.is/2015/10/06/SIGSEGV-as-control-flow/</a>).</p></li>
+<li><p>You may also want to include <code>malloc_context_size=256</code>
+since stack traces from the JVM can be quite deep.</p></li>
+<li><p>You will almost certainly need
+<code>fast_unwind_on_malloc=0</code> to let ASAN deal with stack traces
+that include non-instrumented code.</p></li>
+</ul>
+<h2 id="custom-launcher">Custom launcher</h2>
+<p>Until recently, Address Sanitizer could only be used in &quot;static
+linking&quot; mode -- where the executable that defines <code>main()</code>
+is built with Address Sanitizer.</p>
+<p>This is a problem for shared-library code that is dynamically linked
+into a third-party executable that is not built with Address Sanitizer.
+The most common example of this is when testing JNI code that is running
+under the JVM.</p>
+<p>To get around this problem, we&#39;ve built a bare-bones program that
+simply launches the JVM using JNI calls -- this program is built with
+Address Sanitizer, and so defines all the required entry points for the
+shared libraries.</p>
+<p>Reproducing the launcher code is beyond the scope of this release,
+but may be addressed in a later release of the code. In the meantime, to
+create your custom launcher, see the documentation for
+<code>JNI_CreateJavaVM</code> in the <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/jni/spec/jniTOC.html">JNI
+docs</a>.</p>
+<h2 id="asan-as-shared-library">ASAN as shared library</h2>
+<p>Address Sanitizer has been supported under gcc in the form of a
+shared library for a while now, with the caveat that the code is less
+up-to-date than the clang version. More recently, Address Sanitizer is
+also supported as a shared library with clang. For more information, see
+<a href="https://github.com/google/sanitizers/wiki/AddressSanitizerAsDso">here</a>.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>They may not be &quot;false&quot; positives, but since there&#39;s
+nothing we can do about them, we have little choice but to treat them as
+false positives.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+</body>
+</html>

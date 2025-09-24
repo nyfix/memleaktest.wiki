@@ -1,4 +1,6 @@
-# clc.sh - clang leak check
+---
+title: clc.sh - clang leak check
+---
 
 Format & filter leak reports from clang's LeakSanitizer
 
@@ -6,7 +8,8 @@ Format & filter leak reports from clang's LeakSanitizer
     clc.sh [-f] [-m] [-i] [-g] [-v] [-t] [-k keepFile] [-d discardFile] {files}
 
 
-|Parameter | Description|------- | -------
+|Parameter | Description
+|------- | -------
 |-f | Filter output to contain only relevant stack traces.  Default is to include all leak reports.
 |-m | Only report multiple leaks (count > 1).  Default is to include single leaks as well.
 |-i | Include indirect leaks.
@@ -21,5 +24,3 @@ Format & filter leak reports from clang's LeakSanitizer
 ```
 clc.sh -f lsan.*
 ```
-
-

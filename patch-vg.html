@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Patching valgrind to show wall-clock time</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Patching valgrind to show wall-clock time</h1>
+</header>
+<p>If you specify the <code>--time-stamp=yes</code> option to valgrind,
+it will prefix each line of the report with the elapsed time since the
+start of the program. This gives a rough idea of when a particular error
+occurred (since memory errors are reported in &quot;real time&quot;, as they
+happen).</p>
+<p>In our case, we wanted to correlate memory errors with the log
+messages that our application produces, and the deltaT wasn&#39;t good
+enough to enable us to do that. So we produced a patch that will output
+timestamps using wall-clock time, rather than deltaT.</p>
+<p>The patch has been submitted upstream -- you can get it at: <a href="https://bugs.kde.org/show_bug.cgi?id=393926">https://bugs.kde.org/show_bug.cgi?id=393926</a></p>
+<p>To specify that you want timestamps in wall-clock format, specify
+<code>--wall-clock=yes</code> in <code>VALGRIND_OPTS</code>.</p>
+</body>
+</html>

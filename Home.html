@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Memory and Leak Testing</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Memory and Leak Testing</h1>
+</header>
+<p>These tools simplify and extend popular memory and leak testing tools
+such as <a href="https://valgrind.org">valgrind</a> and <a href="https://github.com/google/sanitizers/wiki/AddressSanitizer">clang&#39;s
+Address Sanitizer</a> and <a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">clang&#39;s
+UndefinedBehaviorSanitizer</a>.</p>
+<p>The approach taken is to post-process the tools&#39; output to provide
+additional capabilities. This also allows reports to be suppressed after
+the fact, rather than having to be done at the time the test is run.</p>
+<p><a href="Getting_Started.html">Getting Started</a> <br> <a href="runtime-config.html">Runtime Options</a> <br> <a href="jvm.html">Testing with the JVM</a> <br> <a href="patch-vg.html">Patching valgrind to get wall-clock time</a> <br>
+<a href="patch-clang.html">Patching clang to get filename suffix</a></p>
+<p><strong>Tools</strong></p>
+<p>Following is a list of the tools along with a brief description. For
+more information, click the appropriate link.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Script</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="vlc.sh.html">vlc.sh</a></td>
+<td>Produce a summary report of memory leaks from valgrind report
+files.</td>
+</tr>
+<tr class="even">
+<td><a href="clc.sh.html">clc.sh</a></td>
+<td>Produce a summary report of memory leaks from report files produced
+by clang&#39;s AddressSanitizer.</td>
+</tr>
+<tr class="odd">
+<td><a href="vmc.sh.html">vmc.sh</a></td>
+<td>Produce a summary report of memory errors from valgrind report
+files.</td>
+</tr>
+<tr class="even">
+<td><a href="cmc.sh.html">cmc.sh</a></td>
+<td>Produce a summary report of memory errors from report files produced
+by clang&#39;s AddressSanitizer.</td>
+</tr>
+<tr class="odd">
+<td><a href="cuc.sh.html">cuc.sh</a></td>
+<td>Produce a summary report of memory errors from report files produced
+by clang&#39;s UndefinedBehaviorSanitizer.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

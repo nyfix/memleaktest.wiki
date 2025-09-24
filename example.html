@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>-</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#examples" id="toc-examples">Examples</a>
+<ul>
+<li><a href="#finding-a-needle-in-a-haystack" id="toc-finding-a-needle-in-a-haystack">Finding a needle in a
+haystack</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="examples">Examples</h1>
+<h2 id="finding-a-needle-in-a-haystack">Finding a needle in a
+haystack</h2>
+<p>For us, the best thing about the scripts is that they let us reduce a
+massive amount of mostly useless valgrind warnings to the very few that
+we care about.</p>
+<p>The reason that most of the warnings are useless is that we&#39;re
+running our code in a Java-based FIX engine, and the JVM itself
+generates an incredible number of errors of all types, including invalid
+memory accesses, branching on uninitialized data, and calling system
+functions with garbage parameters.</p>
+<p>Since there&#39;s nothing we can do about these errors, we need to ignore
+them. But valgrind&#39;s suppression mechanism is not granular enough --
+suppressing individual errors is not practical given the sheer number of
+them, and using wildcards risks suppressing errors that should not
+be.</p>
+<p>So, we take a different approach: the scripts filter out any reports
+that don&#39;t have &quot;our&quot; code on the stack -- this eliminates all the
+problems that are specific to the JVM itself, leaving only reports that
+at least involve our code.</p>
+<p>For this example, we&#39;re going to take a 21MB valgrind file and reduce
+it down to a single report.</p>
+<pre><code>cd examples
+vlc.sh -f valgrind-leak.out 
+
+</code></pre>
+</body>
+</html>

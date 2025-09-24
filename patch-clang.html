@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Patching clang to get filename suffixes</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">#TOC {
+position: fixed;
+width: 20em;
+left: 0;
+top: 0;
+height: 100%;
+background-color: LightGray;
+overflow-y: scroll;
+padding: 1em;
+}
+body {
+padding-left: 22em;
+}
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Patching clang to get filename suffixes</h1>
+</header>
+<p>One of the annoying little problems with ASAN is that by default
+report files are created with names like &quot;log_path.exe_name.pid&quot; (or
+even just &quot;log_path.pid&quot;). Double-clicking on a report file from a
+&quot;desktop&quot; OS like Windows or MacOS then triggers a prompt for the
+program to open the file.</p>
+<p>It would be much simpler if that all &quot;just worked&quot;, so we&#39;ve created
+a patch to clang that allows a suffix to be appended to the report
+filename -- the patch can be found <a href="https://reviews.llvm.org/D46546">here</a>. With the patch you can
+add a setting like <code>log_suffix=.txt</code> to force ASAN to create
+report files with the specified suffix.</p>
+<blockquote>
+<p>NOTE: As of clang 13, the above is no longer needed -- the change was
+accepted upstream and is now included in the standard build.</p>
+</blockquote>
+</body>
+</html>

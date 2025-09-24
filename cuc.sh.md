@@ -1,12 +1,15 @@
-# cuc.sh - clang undefined behavior check
+---
+title: cuc.sh - clang undefined behavior check
+---
 
 Format & filter [UBSAN](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html) undefined behavior error reports
 
 ## Usage
-    vmc.sh [-f] [-g] [-v] [-t] [-k keepFile] [-d discardFile] {files}
+    cuc.sh [-f] [-g] [-v] [-t] [-k keepFile] [-d discardFile] {files}
 
 
-|Parameter | Description|------- | -------
+|Parameter | Description
+|------- | -------
 |-f | Filter output to contain only relevant stack traces.  Default is to include all memory error reports.
 |-g | Output debug messages.
 |-v | Verbose output.  (Report even if all memory errors suppressed). 

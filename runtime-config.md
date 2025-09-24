@@ -1,9 +1,11 @@
-# Run-time configuration
+---
+title: Run-time configuration
+---
 Listed below are some typical options that we use when running tests with valgrind and Address Sanitizer, along with a brief explanation.  
 
 These have been arrived at through a process of trial-and-error, so feel free to modify as needed for your specific needs.  In particular, several of these options appear to help when running code in the JVM, but if that's not something you need to do, you may be able to omit them.
 
-## Common options
+# Common options
 Some implementations of the C++ standard library (STL) use pool allocators for allocating and deallocating memory.  This can cause false positives with both valgrind[^forcenew] and Address Sanitizer, so it is best to disable this behavior:
 
 ```
@@ -22,7 +24,7 @@ export  MALLOC_CHECK_=0
 
 [^mcheck]: <http://man7.org/linux/man-pages/man3/mallopt.3.html>
 
-## Options for valgrind
+# Options for valgrind
 
 > Note that the example below uses the environment variable VALGRIND_LOGDIR as the destination for valgrind report files. This makes it possible to run a full system test under valgrind and collect all the report files in a single location for summary processing.  
 
@@ -46,7 +48,7 @@ Option | Description
 Note that options can be specified either on the command line, or in the `VALGRIND_OPTS` environment variable.
 
 
-## Options for AddressSanitizer
+# Options for AddressSanitizer
 
 > Note that the example below uses the environment variable ASAN_LOGDIR as the destination for ASAN report files. This makes it possible to run a full system test under ASAN and collect all the report files in a single location for summary processing.  
 
@@ -69,7 +71,7 @@ sleep_before_dying=60                     | seconds to wait before exit (e.g., t
 
 Note that options are specified using the `ASAN_OPTIONS ` environment variable.
 
-## Options for UndefinedBehaviorSanitizer
+# Options for UndefinedBehaviorSanitizer
 
 > Note that the example below uses the environment variable UBSAN_LOGDIR as the destination for UBSAN report files. This makes it possible to run a full system test under UBSAN and collect all the report files in a single location for summary processing.  
 
